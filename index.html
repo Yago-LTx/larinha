@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olhar em Ambiguidade - Poema Interativo</title>
+    <meta name="description" content="Um poema sobre a complexidade do olhar humano - explore cada verso e descubra suas camadas de significado">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Paleta pastel - pêssego, lilás, creme */
+            --bg-color: #FFF9F5;
+            --text-color: #4A3B52;
+            --card-bg: #FFFFFF;
+            --primary: #FFD4C4;
+            --secondary: #E8D4F2;
+            --accent: #F0E6F8;
+            --border: #E8D4E8;
+            --muted: #FFF5ED;
+            --shadow: rgba(180, 130, 180, 0.15);
+            --shadow-hover: rgba(180, 130, 180, 0.25);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, var(--bg-color) 0%, var(--muted) 50%, var(--accent) 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .sparkle {
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: #6B5B75;
+            max-width: 700px;
+            margin: 1rem auto 0;
+        }
+
+        /* Poem Phrases */
+        .poem-phrase {
+            position: relative;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.5s ease-out backwards;
+        }
+
+        .poem-phrase:nth-child(1) { animation-delay: 0.1s; }
+        .poem-phrase:nth-child(2) { animation-delay: 0.2s; }
+        .poem-phrase:nth-child(3) { animation-delay: 0.3s; }
+        .poem-phrase:nth-child(4) { animation-delay: 0.4s; }
+        .poem-phrase:nth-child(5) { animation-delay: 0.5s; }
+        .poem-phrase:nth-child(6) { animation-delay: 0.6s; }
+        .poem-phrase:nth-child(7) { animation-delay: 0.7s; }
+        .poem-phrase:nth-child(8) { animation-delay: 0.8s; }
+        .poem-phrase:nth-child(9) { animation-delay: 0.9s; }
+
+        .phrase-card {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 24px -4px var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: help;
+        }
+
+        .phrase-card:hover {
+            box-shadow: 0 8px 32px -4px var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .phrase-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .heart-icon {
+            color: var(--primary);
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            margin-top: 0.2rem;
+        }
+
+        .phrase-text {
+            font-size: 1.125rem;
+            color: var(--text-color);
+            line-height: 1.7;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            left: 0;
+            bottom: 100%;
+            margin-bottom: 0.5rem;
+            background: var(--accent);
+            color: var(--text-color);
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            box-shadow: 0 4px 16px var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            max-width: 300px;
+            z-index: 10;
+        }
+
+        .phrase-card:hover .tooltip {
+            opacity: 1;
+        }
+
+        .tooltip.hidden {
+            display: none;
+        }
+
+        /* Explanation */
+        .explanation {
+            margin-top: 1rem;
+            margin-left: 2.5rem;
+            background: linear-gradient(135deg, rgba(232, 212, 242, 0.5), rgba(240, 230, 248, 0.5));
+            border-radius: 1rem;
+            padding: 1.25rem;
+            border: 1px solid var(--secondary);
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.4s ease-out;
+        }
+
+        .explanation.revealed {
+            max-height: 500px;
+            opacity: 1;
+            animation: fadeInScale 0.4s ease-out;
+        }
+
+        .explanation-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .bulb-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .explanation-text {
+            color: var(--text-color);
+            line-height: 1.7;
+        }
+
+        /* Reveal Button */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            position: sticky;
+            bottom: 2rem;
+            z-index: 20;
+            margin: 3rem 0;
+        }
+
+        .reveal-button {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--text-color);
+            border: none;
+            border-radius: 9999px;
+            padding: 1.25rem 2.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 24px -4px var(--shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reveal-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .reveal-button:hover {
+            box-shadow: 0 8px 32px -4px var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .reveal-button:hover::before {
+            opacity: 1;
+        }
+
+        .reveal-button:active {
+            transform: translateY(0);
+        }
+
+        .reveal-button span {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .button-icon {
+            font-size: 1.25rem;
+        }
+
+        .reveal-button:hover .sparkle-icon {
+            animation: pulse 1s infinite;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        footer p {
+            color: #6B5B75;
+            font-size: 0.875rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 2rem 1rem;
+            }
+
+            .explanation {
+                margin-left: 1rem;
+            }
+
+            .reveal-button {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <span class="sparkle" aria-hidden="true">✨</span>
+                <h1>Explicação da cartinha maluca</h1>
+                <span class="sparkle" aria-hidden="true">✨</span>
+            </div>
+        </header>
+
+        <!-- Poem Content -->
+        <main role="main">
+            <!-- Phrase 1 -->
+            <div class="poem-phrase">
+                <div class="phrase-card">
+                    <div class="tooltip">Clique em "Desvendar" para revelar a interpretação</div>
+                    <div class="phrase-content">
+                        <span class="heart-icon" aria-hidden="true">♥</span>
+                        <p class="phrase-text">Seus olhos são quase inacessíveis, instituídos na incerteza do momento; há ferocidade e amor, ambíguo;</p>
+                    </div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-content">
+                        <span class="bulb-icon" role="img" aria-label="lâmpada">💡</span>
+                        <p class="explanation-text">Seus olhos não expressam apenas um sentimento, mas dois opostos ao mesmo tempo, eles oscilam entre a ferocidade (raiva, ódio, rispidez, estresse etc.) e o amor (alegria, felicidade, pequenos momentos).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phrase 2 -->
+            <div class="poem-phrase">
+                <div class="phrase-card">
+                    <div class="tooltip">Clique em "Desvendar" para revelar a interpretação</div>
+                    <div class="phrase-content">
+                        <span class="heart-icon" aria-hidden="true">♥</span>
+                        <p class="phrase-text"> "não se poderá definir como imparcial, apenas como letal..."</p>
+                    </div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-content">
+                        <span class="bulb-icon" role="img" aria-label="lâmpada">💡</span>
+                        <p class="explanation-text">Apesar da ambiguidade, não dá para chamá-los de imparciais. Mesmo sendo ambíguos, vc nunca fica “em cima do muro”, quando é necessário, se impõe, é direta.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phrase 3 -->
+            <div class="poem-phrase">
+                <div class="phrase-card">
+                    <div class="tooltip">Clique em "Desvendar" para revelar a interpretação</div>
+                    <div class="phrase-content">
+                        <span class="heart-icon" aria-hidden="true">♥</span>
+                        <p class="phrase-text">Existe nele a construção de algo belo no estilo gótico, transmitindo suas mais sinceras convicções sobre a vida.</p>
+                    </div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-content">
+                        <span class="bulb-icon" role="img" aria-label="lâmpada">💡</span>
+                        <p class="explanation-text">O seu olhar tem características do gótico verdadeiro não no sentido de estilo alternativo, mas como a arquitetura gótica: forte, expressivo, alto, colorido, leve e agudo. Assim como esse tipo de arquitetura seu olhar traz convicções e confiança.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phrase 4 -->
+            <div class="poem-phrase">
+                <div class="phrase-card">
+                    <div class="tooltip">Clique em "Desvendar" para revelar a interpretação</div>
+                    <div class="phrase-content">
+                        <span class="heart-icon" aria-hidden="true">♥</span>
+                        <p class="phrase-text">Existe um momento em que é insegura, distante, talvez enxergando um caminho dentre vários, escolhendo entre as mais infinitas possibilidades aquela que a conforta. </p>
+                    </div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-content">
+                        <span class="bulb-icon" role="img" aria-label="lâmpada">💡</span>
+                        <p class="explanation-text">Às vezes, você tá olhando para o nada, como se estivesse pensando em muitas possibilidades ao mesmo tempo. E então, de repente, ergue o olhar já decidida, como quem sabe exatamente o que quer. Ou, ás vezes só que ficar sozinha.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phrase 6 -->
+            <div class="poem-phrase">
+                <div class="phrase-card">
+                    <div class="tooltip">Clique em "Desvendar" para revelar a interpretação</div>
+                    <div class="phrase-content">
+                        <span class="heart-icon" aria-hidden="true">♥</span>
+                        <p class="phrase-text">Assim como uma cascata, despeja-se lentamente, carinhosamente, inocentemente e tristemente o pranto daquela que dificilmente alguém verá nesse estado.</p>
+                    </div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-content">
+                        <span class="bulb-icon" role="img" aria-label="lâmpada">💡</span>
+                        <p class="explanation-text">Esse aqui nem me atrevo a explicar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reveal Button -->
+            <div class="button-container">
+                <button class="reveal-button" id="revealBtn" aria-expanded="false">
+                    <span>
+                        <span id="btnText">Descobrir essa maluquice do Yaguito</span>
+                        <span class="button-icon sparkle-icon">✨</span>
+                    </span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>Lero lero lero kkkkkkkkkkkkkkkkkkkkkkkkk <span style="color: var(--primary);"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        // JavaScript mínimo para toggle do botão
+        const revealBtn = document.getElementById('revealBtn');
+        const btnText = document.getElementById('btnText');
+        const explanations = document.querySelectorAll('.explanation');
+        const tooltips = document.querySelectorAll('.tooltip');
+        let isRevealed = false;
+
+        revealBtn.addEventListener('click', function() {
+            isRevealed = !isRevealed;
+            
+            explanations.forEach(explanation => {
+                if (isRevealed) {
+                    explanation.classList.add('revealed');
+                } else {
+                    explanation.classList.remove('revealed');
+                }
+            });
+
+            tooltips.forEach(tooltip => {
+                if (isRevealed) {
+                    tooltip.classList.add('hidden');
+                } else {
+                    tooltip.classList.remove('hidden');
+                }
+            });
+
+            if (isRevealed) {
+                btnText.textContent = 'Ocultar';
+                revealBtn.setAttribute('aria-expanded', 'true');
+            } else {
+                btnText.textContent = 'Desvendar';
+                revealBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Suporte para navegação por teclado
+        revealBtn.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                revealBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
